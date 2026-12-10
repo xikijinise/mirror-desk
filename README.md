@@ -14,12 +14,28 @@
 
 ## 快速部署
 
-### 方式一：极简 Docker 部署（推荐，镜像约 5 MB）
+### 方式一：极简 Docker 预构建镜像秒启（推荐，免本地编译，拉取约 2.1 MB / 解压约 7 MB）
+
+无需克隆代码、无需本地编译，直接运行：
+
+```sh
+docker run -d --name mirror-desk --restart unless-stopped \
+  -p 18120:18120 -v mirror_data:/data \
+  ghcr.io/xikijinise/mirror-desk:latest
+```
+
+或使用 Compose 启动（同样直接拉取预构建镜像，不触发本地编译）：
 
 ```sh
 git clone https://github.com/xikijinise/mirror-desk.git
 cd mirror-desk
-docker compose up -d --build
+docker compose up -d
+```
+
+如需本地从源码构建镜像：
+
+```sh
+docker build -t mirror-desk:latest .
 ```
 
 ### 方式二：编译静态单二进制直接运行（零运行时依赖）

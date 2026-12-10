@@ -1,7 +1,8 @@
 services:
   mirror-desk:
-    build: .
-    image: mirror-desk:latest
+    image: ghcr.io/xikijinise/mirror-desk:latest
+    # 如需本地从源码构建，取消下面注释并执行 docker compose up -d --build
+    # build: .
     container_name: mirror-desk
     restart: unless-stopped
     ports:
