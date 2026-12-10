@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>UUID 列表 · 镜像台</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f9f9f9;
+    --hover: #ececec;
+    --text: #0d0d0d;
+    --text-2: #5d5d5d;
+    --muted: #8f8f8f;
+    --border: #e5e5e5;
+    --link: #2964aa;
+    --danger: #b42318;
+    --danger-bg: #fef3f2;
+    --pill-bg: #f3f3f3;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: 56px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 20px;
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand { font-size: 18px; font-weight: 600; }
+  .brand-sub { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .top-actions { display: flex; align-items: center; gap: 8px; }
+  .btn {
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--hover); }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px 20px 56px;
+  }
+
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    min-width: 140px;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); }
+  .stat-val { font-size: 18px; font-weight: 600; margin-top: 2px; }
+
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .search-input {
+    flex: 1;
+    height: 42px;
+    padding: 0 16px;
+    border: 1px solid var(--border);
+    border-radius: 21px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    outline: none;
+  }
+  .search-input:focus { border-color: #bdbdbd; }
+  .search-input::placeholder { color: var(--muted); }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  .card-head {
+    padding: 14px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .uuid-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+  .uuid-code {
+    font-weight: 600;
+    word-break: break-all;
+  }
+  .pill {
+    font-size: 12px;
+    color: var(--text-2);
+    background: var(--pill-bg);
+    border: 1px solid var(--border);
+    padding: 1px 8px;
+    border-radius: 999px;
+  }
+  .card-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .mini-btn {
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg);
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .mini-btn:hover { background: var(--hover); }
+  .mini-btn.danger { color: var(--danger); border-color: #f3c5c2; }
+  .mini-btn.danger:hover { background: var(--danger-bg); }
+
+  .card-meta {
+    padding: 8px 16px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .files {
+    padding: 6px 16px 10px;
+  }
+  .file-row {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .file-row:last-child { border-bottom: 0; }
+  .file-main { min-width: 0; flex: 1; }
+  .file-name {
+    color: var(--link);
+    font-weight: 500;
+    word-break: break-all;
+  }
+  .file-name:hover { text-decoration: underline; }
+  .file-meta {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--text-2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    word-break: break-all;
+  }
+  .file-source {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--muted);
+    word-break: break-all;
+  }
+  .file-source a { color: var(--muted); text-decoration: underline; }
+  .file-empty {
+    padding: 12px 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .state-box {
+    padding: 44px 16px;
+    text-align: center;
+    color: var(--muted);
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    font-size: 14px;
+  }
+  .state-box.error {
+    color: var(--danger);
+    border-color: #f3c5c2;
+    background: var(--danger-bg);
+  }
+
+  @media (max-width: 720px) {
+    .topbar { padding: 0 14px; }
+    .container { padding: 18px 14px 40px; }
+    .stat { flex: 1 1 110px; min-width: 0; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <a class="brand" href="/">镜像台</a>
+      <span class="brand-sub">UUID 列表</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="refreshBtn" type="button">刷新</button>
+      <a class="btn" href="/">← 返回对话</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats" id="stats" hidden>
+      <div class="stat">
+        <div class="stat-label">活跃 UUID</div>
+        <div class="stat-val" id="statUuids">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">文件总数</div>
+        <div class="stat-val" id="statFiles">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">本地占用</div>
+        <div class="stat-val" id="statBytes">0 B</div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <input id="searchInput" class="search-input" type="search" placeholder="搜索 UUID、文件名、包名或来源链接…" aria-label="搜索 UUID、文件名、包名或来源链接" />
+    </div>
+
+    <section class="list" id="list" aria-live="polite">
+      <div class="state-box">正在加载 UUID 列表…</div>
+    </section>
+  </main>
+
+<script>
+  const listEl = document.getElementById("list");
+  const statsEl = document.getElementById("stats");
+  const statUuids = document.getElementById("statUuids");
+  const statFiles = document.getElementById("statFiles");
+  const statBytes = document.getElementById("statBytes");
+  const searchInput = document.getElementById("searchInput");
+  const refreshBtn = document.getElementById("refreshBtn");
+
+  let allWorkspaces = [];
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function safeUrl(u) {
+    try {
+      const parsed = new URL(u, location.origin);
+      return /^https?:$/.test(parsed.protocol) ? parsed.href : "";
+    } catch {
+      return "";
+    }
+  }
+
+  function formatBytes(bytes) {
+    const n = Number(bytes) || 0;
+    if (n < 1024) return `${n} B`;
+    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+    if (n < 1024 * 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+    return `${(n / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+  }
+
+  function formatTime(iso) {
+    if (!iso) return "—";
+    try {
+      return new Date(iso).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false });
+    } catch {
+      return iso;
+    }
+  }
+
+  async function copyText(text, btn, idleLabel) {
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = "已复制";
+      setTimeout(() => { btn.textContent = idleLabel; }, 1400);
+    } catch {
+      btn.textContent = "复制失败";
+      setTimeout(() => { btn.textContent = idleLabel; }, 1400);
+    }
+  }
+
+  function updateStats(items) {
+    const totalFiles = items.reduce((sum, w) => sum + (w.file_count || 0), 0);
+    const totalBytes = items.reduce((sum, w) => sum + (w.total_bytes || 0), 0);
+    statUuids.textContent = String(items.length);
+    statFiles.textContent = String(totalFiles);
+    statBytes.textContent = formatBytes(totalBytes);
+    statsEl.hidden = false;
+  }
+
+  function render() {
+    const keyword = searchInput.value.trim().toLowerCase();
+    const filtered = allWorkspaces.filter((w) => {
+      if (!keyword) return true;
+      const parts = [w.id, w.url];
+      for (const f of (w.files || [])) {
+        parts.push(f.path, f.source_url, f.sha256, f.android?.package_name, f.android?.version_name);
+      }
+      return parts.filter(Boolean).join(" ").toLowerCase().includes(keyword);
+    });
+
+    listEl.innerHTML = "";
+    if (!filtered.length) {
+      listEl.appendChild(el("div", "state-box", keyword ? "没有匹配的 UUID 记录。" : "当前没有活跃的工作区 UUID。"));
+      return;
+    }
+
+    for (const w of filtered) {
+      const card = el("article", "card");
+
+      const head = el("div", "card-head");
+      const uuidLine = el("div", "uuid-line");
+      uuidLine.append(
+        el("code", "uuid-code", w.id),
+        el("span", "pill", `${w.file_count || 0} 个文件`),
+        el("span", "pill", formatBytes(w.total_bytes || 0))
+      );
+
+      const actions = el("div", "card-actions");
+      const copyIdBtn = el("button", "mini-btn", "复制 UUID");
+      copyIdBtn.type = "button";
+      copyIdBtn.onclick = () => copyText(w.id, copyIdBtn, "复制 UUID");
+
+      const openLink = el("a", "mini-btn", "打开目录");
+      openLink.href = safeUrl(w.url) || `/u/${encodeURIComponent(w.id)}/`;
+      openLink.target = "_blank";
+      openLink.rel = "noopener noreferrer";
+
+      const delBtn = el("button", "mini-btn danger", "删除");
+      delBtn.type = "button";
+      delBtn.onclick = async () => {
+        if (!confirm(`确认删除工作区 ${w.id} 及其全部文件？`)) return;
+        delBtn.disabled = true;
+        delBtn.textContent = "删除中…";
+        try {
+          const res = await fetch(`/api/workspaces/${encodeURIComponent(w.id)}`, { method: "DELETE" });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || `删除失败（${res.status}）`);
+          allWorkspaces = allWorkspaces.filter((item) => item.id !== w.id);
+          updateStats(allWorkspaces);
+          render();
+        } catch (err) {
+          alert(err.message || "删除失败");
+          delBtn.disabled = false;
+          delBtn.textContent = "删除";
+        }
+      };
+
+      actions.append(copyIdBtn, openLink, delBtn);
+      head.append(uuidLine, actions);
+      card.appendChild(head);
+
+      const meta = el("div", "card-meta");
+      meta.append(
+        el("span", null, `创建：${formatTime(w.created_at)}`),
+        el("span", null, `过期：${formatTime(w.expires_at)}`)
+      );
+      card.appendChild(meta);
+
+      const filesWrap = el("div", "files");
+      const files = Array.isArray(w.files) ? w.files : [];
+      if (!files.length) {
+        filesWrap.appendChild(el("div", "file-empty", "空工作区（暂无文件）"));
+      } else {
+        for (const f of files) {
+          const row = el("div", "file-row");
+          const main = el("div", "file-main");
+
+          const fileUrl = safeUrl(f.url) || `/u/${encodeURIComponent(w.id)}/${f.path.split("/").map(encodeURIComponent).join("/")}`;
+          const link = el("a", "file-name", f.path);
+          link.href = fileUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          main.appendChild(link);
+
+          const fmeta = el("div", "file-meta");
+          fmeta.append(el("span", null, formatBytes(f.bytes)));
+          if (f.sha256) fmeta.append(el("span", null, `SHA256: ${String(f.sha256).slice(0, 12)}…`));
+          if (f.cached_from_r2) fmeta.append(el("span", null, "来自 R2 缓存"));
+          if (f.android) {
+            const parts = [];
+            if (f.android.package_name) parts.push(f.android.package_name);
+            if (f.android.version_name) parts.push(`v${f.android.version_name}`);
+            if (f.android.min_sdk) parts.push(`minSDK ${f.android.min_sdk}`);
+            if (Array.isArray(f.android.native_abis) && f.android.native_abis.length) parts.push(f.android.native_abis.join("/"));
+            if (parts.length) fmeta.append(el("span", null, parts.join(" · ")));
+          }
+          main.appendChild(fmeta);
+
+          if (f.source_url) {
+            const srcUrl = safeUrl(f.source_url);
+            const srcDiv = el("div", "file-source");
+            srcDiv.append("来源：");
+            if (srcUrl) {
+              const a = el("a", null, f.source_url);
+              a.href = srcUrl;
+              a.target = "_blank";
+              a.rel = "noopener noreferrer";
+              srcDiv.appendChild(a);
+            } else {
+              srcDiv.append(f.source_url);
+            }
+            main.appendChild(srcDiv);
+          }
+
+          const copyUrlBtn = el("button", "mini-btn", "复制链接");
+          copyUrlBtn.type = "button";
+          copyUrlBtn.onclick = () => copyText(fileUrl, copyUrlBtn, "复制链接");
+
+          row.append(main, copyUrlBtn);
+          filesWrap.appendChild(row);
+        }
+      }
+      card.appendChild(filesWrap);
+      listEl.appendChild(card);
+    }
+  }
+
+  async function loadWorkspaces() {
+    refreshBtn.disabled = true;
+    listEl.innerHTML = '<div class="state-box">正在加载 UUID 列表…</div>';
+    try {
+      const res = await fetch("/api/workspaces", { cache: "no-store" });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 403) {
+        statsEl.hidden = true;
+        listEl.innerHTML = "";
+        listEl.appendChild(el("div", "state-box error", "访问受限：仅限受信任 IP 查看 UUID 列表。"));
+        return;
+      }
+      if (!res.ok) throw new Error(data.error || `加载失败（${res.status}）`);
+      allWorkspaces = Array.isArray(data.items) ? data.items : [];
+      updateStats(allWorkspaces);
+      render();
+    } catch (err) {
+      statsEl.hidden = true;
+      listEl.innerHTML = "";
+      listEl.appendChild(el("div", "state-box error", err.message || "无法加载 UUID 列表。"));
+    } finally {
+      refreshBtn.disabled = false;
+    }
+  }
+
+  refreshBtn.onclick = loadWorkspaces;
+  searchInput.addEventListener("input", render);
+  loadWorkspaces();
+</script>
+</body>
+</html>

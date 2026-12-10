@@ -1,0 +1,34 @@
+镜像台安装包与手机系统不兼容的原因
+记录日期：2026-11-18（UTC+8）
+
+现状
+
+镜像台网页通过浏览器上下文获取部分设备信息，包括平台、设备类型、浏览器标识、屏幕尺寸、处理器线程数、内存提示和网络情况。前端也会尝试读取浏览器提供的 CPU 架构与位数提示，但等待时间为 700 毫秒。
+
+当前网页没有采集 Android 版本或 API 级别、手机型号、芯片型号，以及 Android 系统报告的完整支持 ABI 列表。浏览器可能不提供或简化设备信息，因此网页读到的架构只是线索，不能视为硬件的完整检测结果。
+
+兼容性检查范围
+
+APK 检查流程可以读取包名、版本、最低 Android SDK 版本、原生 ABI 和签名信息，并拒绝包名不符、分包 APK 等情况。架构不匹配时会在可识别到 APK ABI 的情况下拒绝交付。已知签名的清单项目还会核对签名证书。
+
+虽然 APK 检查会提取最低 SDK 版本，但网页没有提供设备 Android 版本，后端也没有将 APK 的最低 SDK 与设备 API 级别进行比较。因此，安装包可能通过现有检查，但仍不支持手机当前的 Android 版本。部分 Google 服务组件还会受 ROM、已有服务版本和设备变体影响，单靠架构无法判断这些条件。
+
+相关代码
+
+- frontend/index.html：采集并提交浏览器可提供的设备上下文。
+- backend/server.mjs：清理设备上下文，并将架构信息用于安装包选择。
+- backend/android-package.mjs：检查 APK 包名、最低 SDK、ABI 和签名等信息。
+- backend/release-resolver.mjs：解析安装包来源并按可用架构选择文件。
+
+改进方向
+
+网页可以在浏览器支持时尝试读取更多系统提示，并让用户确认 Android 版本和手机型号。后端需要在已知设备 Android 版本时，将其与 APK 最低 SDK 版本比较，并在不兼容时停止交付或明确提示。设备支持 ABI 等信息需要更可靠的自动获取时，应由 Android 应用或原生桥接提供。
+
+已落地的修复（2026-11-18）
+
+1. 自动识别设备系统版本、机型、GPU 与架构：
+   - 前端（frontend/index.html）增加 Accept-CH 元标签，扩展 userAgentData.getHighEntropyValues 请求 architecture、bitness、platform、platformVersion、model、uaFullVersion、fullVersionList；保留原始 navigator.platform（如 Linux armv8l / Linux aarch64）、采集 WebGL GPU 渲染器型号，并从 User-Agent 解析 Android 版本、手机型号和 Build 号，同时识别 Chromium 的 Android 10; K 简化 UA，避免将占位符误判为真实 Android 10。
+   - 后端（backend/server.mjs、backend/android-package.mjs）响应附带 Accept-CH 头，在 sanitizeClientContext 中综合前端高熵数据、Sec-CH-UA-* 请求头、navigator.platform 和 User-Agent，自动推导出 architecture（arm64/arm32/x64）、android_version、android_sdk（API 级别）、device_model 与 build_id。
+2. 全路径 APK 最低 SDK 与架构硬校验：
+   - backend/android-package.mjs 新增 Android 版本与 SDK 级别双向映射及 verifyCachedAndroidInfo 校验：当已知目标设备 android_sdk 且 APK 的 min_sdk > device_sdk 时，直接拒绝并提示所需 Android 版本与当前设备版本不兼容。
+   - backend/server.mjs 的 verifyInstaller、fetchFile、findCachedUrl、restoreR2Cache 对所有下载的真实 APK（包含 fetch_public_file 直接下载及缓存复用）统一校验 ZIP 原生库目录及 aapt/apksigner 包信息，防止高 SDK 要求或架构不匹配的 APK 被交付或从缓存复用。

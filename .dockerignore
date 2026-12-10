@@ -1,0 +1,10 @@
+.git
+.env
+.env.*
+!.env.example
+data/
+docs/
+deploy/
+backend/target/
+*.log
+.DS_Store

@@ -1,0 +1,21 @@
+[Unit]
+Description=Mirror Desk temporary workspace AI agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/mirror-agent
+EnvironmentFile=/etc/mirror-agent.env
+ExecStart=/opt/mirror-agent/mirror-agent
+Restart=always
+RestartSec=3
+User=root
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+ReadWritePaths=/srv/mirror-workspaces /var/lib/mirror-agent/logs
+
+[Install]
+WantedBy=multi-user.target

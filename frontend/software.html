@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>软件清单 · 镜像台</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f9f9f9;
+    --hover: #ececec;
+    --active: #e3e3e3;
+    --text: #0d0d0d;
+    --text-2: #5d5d5d;
+    --muted: #8f8f8f;
+    --border: #e5e5e5;
+    --link: #2964aa;
+    --pill-bg: #f3f3f3;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: 56px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; }
+  .brand { font-size: 18px; font-weight: 600; }
+  .brand-sub { font-size: 13px; color: var(--muted); }
+  .back-btn {
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .back-btn:hover { background: var(--hover); }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 28px 20px 56px;
+  }
+  .intro {
+    margin: 0 0 20px;
+    color: var(--text-2);
+    font-size: 14px;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-input {
+    width: 100%;
+    height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    outline: none;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  }
+  .search-input:focus { border-color: #bdbdbd; }
+  .search-input::placeholder { color: var(--muted); }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .chip {
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    font-size: 13px;
+    color: var(--text-2);
+    background: var(--bg);
+  }
+  .chip:hover { background: var(--hover); color: var(--text); }
+  .chip.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+  .count {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .card:hover {
+    border-color: #cfcfcf;
+    background: var(--surface);
+  }
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .category {
+    flex: none;
+    font-size: 12px;
+    color: var(--text-2);
+    background: var(--pill-bg);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .platforms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .plat {
+    font-size: 12px;
+    color: var(--text-2);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    padding: 1px 8px;
+    border-radius: 6px;
+  }
+  .card-foot {
+    margin-top: auto;
+    padding-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ask-btn {
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 16px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .ask-btn:hover { opacity: 0.86; }
+  .ext-link {
+    font-size: 13px;
+    color: var(--link);
+  }
+  .ext-link:hover { text-decoration: underline; }
+
+  .state-box {
+    grid-column: 1 / -1;
+    padding: 40px 16px;
+    text-align: center;
+    color: var(--muted);
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    font-size: 14px;
+  }
+  .state-box a {
+    color: var(--link);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 720px) {
+    .topbar { padding: 0 14px; }
+    .container { padding: 20px 14px 40px; }
+    .grid { grid-template-columns: 1fr; }
+    .count { width: 100%; margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <a class="brand" href="/">镜像台</a>
+      <span class="brand-sub">常用软件清单</span>
+    </div>
+    <a class="back-btn" href="/">← 返回对话</a>
+  </header>
+
+  <main class="container">
+    <p class="intro">以下为镜像台内置的常用软件参考清单，支持按设备系统与架构核验并拉取安装包。清单之外的软件也可以直接返回对话提问。</p>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <input id="searchInput" class="search-input" type="search" placeholder="搜索软件名、别名或分类…" aria-label="搜索软件名、别名或分类" />
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="按平台筛选">
+        <button class="chip active" type="button" data-platform="">全部</button>
+        <button class="chip" type="button" data-platform="Android">Android</button>
+        <button class="chip" type="button" data-platform="iOS">iOS</button>
+        <button class="chip" type="button" data-platform="Windows">Windows</button>
+        <button class="chip" type="button" data-platform="macOS">macOS</button>
+        <button class="chip" type="button" data-platform="Linux">Linux</button>
+        <span class="count" id="countText"></span>
+      </div>
+    </div>
+
+    <section class="grid" id="list" aria-live="polite">
+      <div class="state-box">正在加载软件清单…</div>
+    </section>
+  </main>
+
+<script>
+  const listEl = document.getElementById("list");
+  const searchInput = document.getElementById("searchInput");
+  const filtersEl = document.getElementById("filters");
+  const countText = document.getElementById("countText");
+
+  let allItems = [];
+  let activePlatform = "";
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function safeUrl(u) {
+    try {
+      const parsed = new URL(u);
+      return /^https?:$/.test(parsed.protocol) ? parsed.href : "";
+    } catch {
+      return "";
+    }
+  }
+
+  function render() {
+    const keyword = searchInput.value.trim().toLowerCase();
+    const filtered = allItems.filter((item) => {
+      if (activePlatform) {
+        const plats = Array.isArray(item.platforms) ? item.platforms : [];
+        if (!plats.some((p) => String(p).toLowerCase() === activePlatform.toLowerCase())) return false;
+      }
+      if (!keyword) return true;
+      const haystack = [
+        item.name,
+        item.id,
+        item.category,
+        ...(Array.isArray(item.aliases) ? item.aliases : []),
+        ...(Array.isArray(item.platforms) ? item.platforms : []),
+      ].join(" ").toLowerCase();
+      return haystack.includes(keyword);
+    });
+
+    countText.textContent = `共 ${filtered.length} 项`;
+    listEl.innerHTML = "";
+
+    if (!filtered.length) {
+      const box = el("div", "state-box");
+      box.append("没有找到匹配的软件，可以直接 ");
+      const link = el("a", null, "返回对话提问");
+      link.href = keyword ? `/?q=${encodeURIComponent("下载 " + searchInput.value.trim())}` : "/";
+      box.append(link, "。");
+      listEl.appendChild(box);
+      return;
+    }
+
+    for (const item of filtered) {
+      const card = el("article", "card");
+
+      const head = el("div", "card-head");
+      head.append(el("h2", "card-title", item.name || item.id));
+      if (item.category) head.append(el("span", "category", item.category));
+      card.appendChild(head);
+
+      const plats = Array.isArray(item.platforms) ? item.platforms : [];
+      if (plats.length) {
+        const platWrap = el("div", "platforms");
+        for (const p of plats) platWrap.appendChild(el("span", "plat", p));
+        card.appendChild(platWrap);
+      }
+
+      const foot = el("div", "card-foot");
+      const ask = el("a", "ask-btn", "去下载");
+      ask.href = `/?q=${encodeURIComponent("下载 " + (item.name || item.id))}`;
+      foot.appendChild(ask);
+
+      const officialUrl = safeUrl(item.official || item.releases || "");
+      if (officialUrl) {
+        const ext = el("a", "ext-link", "官方入口 ↗");
+        ext.href = officialUrl;
+        ext.target = "_blank";
+        ext.rel = "noopener noreferrer";
+        foot.appendChild(ext);
+      }
+
+      card.appendChild(foot);
+      listEl.appendChild(card);
+    }
+  }
+
+  filtersEl.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-platform]");
+    if (!btn) return;
+    activePlatform = btn.dataset.platform || "";
+    for (const chip of filtersEl.querySelectorAll(".chip")) {
+      chip.classList.toggle("active", chip === btn);
+    }
+    render();
+  });
+
+  searchInput.addEventListener("input", render);
+
+  async function loadCatalog() {
+    try {
+      const res = await fetch("/api/software", { cache: "no-store" });
+      if (!res.ok) throw new Error(`加载失败（${res.status}）`);
+      const data = await res.json();
+      allItems = Array.isArray(data.items) ? data.items : [];
+      render();
+    } catch (err) {
+      listEl.innerHTML = "";
+      listEl.appendChild(el("div", "state-box", err.message || "无法加载软件清单，请稍后重试。"));
+    }
+  }
+
+  loadCatalog();
+</script>
+</body>
+</html>

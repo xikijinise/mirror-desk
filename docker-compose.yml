@@ -1,0 +1,35 @@
+services:
+  mirror-desk:
+    build: .
+    image: mirror-desk:latest
+    container_name: mirror-desk
+    restart: unless-stopped
+    ports:
+      - "${MIRROR_BIND_PORT:-18120}:18120"
+    environment:
+      MIRROR_AGENT_HOST: "0.0.0.0"
+      MIRROR_AGENT_PORT: "18120"
+      MIRROR_ROOT: "/data/workspaces"
+      MIRROR_LOG_ROOT: "/data/logs"
+      MIRROR_ORIGIN: "${MIRROR_ORIGIN:-http://127.0.0.1:18120}"
+      MIRROR_SITE_NAME: "${MIRROR_SITE_NAME:-镜像台}"
+      MIRROR_NODE_NAME: "${MIRROR_NODE_NAME:-Mirror}"
+      AI_SYSTEM_PROMPT_EXTRA: "${AI_SYSTEM_PROMPT_EXTRA:-}"
+      MIRROR_TOOL_TOKEN: "${MIRROR_TOOL_TOKEN:-}"
+      AI_BASE_URL: "${AI_BASE_URL:-https://api.openai.com/v1}"
+      AI_API_KEY: "${AI_API_KEY:-}"
+      AI_MODEL: "${AI_MODEL:-gpt-6.2-sol}"
+      AI_REASONING_EFFORT: "${AI_REASONING_EFFORT:-}"
+      R2_ACCOUNT_ID: "${R2_ACCOUNT_ID:-}"
+      R2_BUCKET: "${R2_BUCKET:-}"
+      R2_API_TOKEN: "${R2_API_TOKEN:-}"
+      R2_ACCESS_KEY_ID: "${R2_ACCESS_KEY_ID:-}"
+      R2_SECRET_ACCESS_KEY: "${R2_SECRET_ACCESS_KEY:-}"
+      R2_PUBLIC_BASE_URL: "${R2_PUBLIC_BASE_URL:-}"
+      R2_EDGE_SIGNING_SECRET: "${R2_EDGE_SIGNING_SECRET:-}"
+      R2_PRESIGN_TTL_SECONDS: "${R2_PRESIGN_TTL_SECONDS:-600}"
+    volumes:
+      - mirror_data:/data
+
+volumes:
+  mirror_data:

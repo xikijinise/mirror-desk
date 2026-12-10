@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>API 配置 · 镜像台</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f9f9f9;
+    --hover: #ececec;
+    --text: #0d0d0d;
+    --text-2: #5d5d5d;
+    --muted: #8f8f8f;
+    --border: #e5e5e5;
+    --link: #2964aa;
+    --ok: #067647;
+    --ok-bg: #ecfdf3;
+    --ok-border: #abefc6;
+    --warn: #b54708;
+    --warn-bg: #fffaeb;
+    --warn-border: #fedf89;
+    --danger: #b42318;
+    --danger-bg: #fef3f2;
+    --danger-border: #fecdca;
+    --pill-bg: #f3f3f3;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: 56px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 20px;
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand { font-size: 18px; font-weight: 600; }
+  .brand-sub { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    background: var(--bg);
+  }
+  .btn:hover { background: var(--hover); }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+  .btn.primary {
+    background: #0d0d0d;
+    color: #ffffff;
+    border-color: #0d0d0d;
+  }
+  .btn.primary:hover { background: #2a2a2a; }
+  .btn.danger { color: var(--danger); border-color: var(--danger-border); }
+  .btn.danger:hover { background: var(--danger-bg); }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 24px 20px 72px;
+  }
+
+  .banner {
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .banner.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+  .banner.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+  .banner.danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); }
+  .stat-val { font-size: 16px; font-weight: 600; margin-top: 3px; }
+  .stat-val.ok { color: var(--ok); }
+  .stat-val.warn { color: var(--warn); }
+
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg);
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .card-head {
+    padding: 14px 18px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card-title { font-size: 16px; font-weight: 600; margin: 0; }
+  .card-desc { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+  .card-body { padding: 18px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .field-hint { font-size: 12px; color: var(--muted); font-weight: 400; }
+
+  .input-row { display: flex; gap: 8px; align-items: center; }
+  .input, .select {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    outline: none;
+    font-size: 14px;
+  }
+  .input:focus, .select:focus { border-color: #9e9e9e; }
+  .input::placeholder { color: var(--muted); }
+  .input.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .pill-btn {
+    height: 26px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--pill-bg);
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  .pill-btn:hover { background: var(--hover); color: var(--text); }
+
+  .secret-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-2);
+    flex-wrap: wrap;
+  }
+  .check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--danger);
+    cursor: pointer;
+  }
+
+  .actions-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .actions-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .test-box {
+    margin-top: 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 12px 14px;
+    font-size: 13px;
+  }
+  .test-box.ok { background: var(--ok-bg); border-color: var(--ok-border); }
+  .test-box.danger { background: var(--danger-bg); border-color: var(--danger-border); }
+  .model-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    max-height: 120px;
+    overflow: auto;
+  }
+
+  details.card > summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  details.card > summary::-webkit-details-marker { display: none; }
+  details.card > summary .toggle-hint { font-size: 12px; color: var(--muted); }
+
+  .env-preview {
+    width: 100%;
+    min-height: 180px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    resize: vertical;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    background: #171717;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 640px) {
+    .topbar { padding: 0 14px; }
+    .brand-sub { display: none; }
+    .container { padding: 16px 14px 56px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand-wrap">
+    <a class="brand" href="/">镜像台</a>
+    <span class="brand-sub">API 与服务配置</span>
+  </div>
+  <div class="top-actions">
+    <a class="btn" href="/">返回对话</a>
+    <a class="btn" href="/software.html">软件清单</a>
+    <a class="btn" href="/uuids.html">UUID 列表</a>
+    <button class="btn danger" id="logoutBtn" type="button" hidden>退出令牌</button>
+  </div>
+</header>
+
+<main class="container">
+  <div class="banner" id="modeBanner" hidden></div>
+
+  <!-- 令牌登录卡片 -->
+  <section class="card" id="authCard" hidden>
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">管理令牌验证</h2>
+        <p class="card-desc">当前服务器已完成初始配置，请输入管理令牌（<code>MIRROR_TOOL_TOKEN</code>）以查看和修改 API 配置。</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <form id="authForm" class="input-row">
+        <input class="input mono" id="loginTokenInput" type="password" placeholder="输入管理令牌 MIRROR_TOOL_TOKEN" autocomplete="current-password" required />
+        <button class="btn primary" type="submit">验证进入</button>
+      </form>
+      <div id="authError" style="color: var(--danger); font-size: 13px; margin-top: 8px;" hidden></div>
+    </div>
+  </section>
+
+  <!-- 主配置区 -->
+  <div id="configPanel" hidden>
+    <section class="stats">
+      <div class="stat">
+        <div class="stat-label">AI 接口状态</div>
+        <div class="stat-val" id="statAi">-</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">授权模式</div>
+        <div class="stat-val" id="statMode">-</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">R2 缓存 / 直链</div>
+        <div class="stat-val" id="statR2">-</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">最近保存</div>
+        <div class="stat-val" id="statUpdated" style="font-size: 13px; font-weight: 500;">-</div>
+      </div>
+    </section>
+
+    <form id="configForm">
+      <!-- 1. AI 与站点基础配置 -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">AI 接口与站点配置</h2>
+            <p class="card-desc">支持任何 OpenAI 兼容接口（OpenAI、OpenRouter、DeepSeek、One-API / New-API、本地 Ollama 等），保存后立即生效，无需重启。</p>
+          </div>
+          <button class="btn" id="testBtn" type="button">测试连通性</button>
+        </div>
+        <div class="card-body">
+          <div class="grid">
+            <div class="field full">
+              <label for="mirror_origin">
+                <span>站点对外地址 <code>MIRROR_ORIGIN</code></span>
+                <button class="pill-btn" id="fillOriginBtn" type="button">填入当前访问域名</button>
+              </label>
+              <input class="input mono" id="mirror_origin" name="mirror_origin" placeholder="https://mirror.example.com" />
+              <div class="field-hint">用于生成 <code>/u/&lt;uuid&gt;/...</code> 下载直链，请填写用户浏览器实际访问的协议与域名（不含末尾斜杠）。</div>
+            </div>
+
+            <div class="field full">
+              <label for="ai_base_url">
+                <span>AI 接口地址 <code>AI_BASE_URL</code></span>
+              </label>
+              <input class="input mono" id="ai_base_url" name="ai_base_url" placeholder="https://api.openai.com/v1" required />
+              <div class="presets">
+                <button class="pill-btn" type="button" data-base="https://api.openai.com/v1" data-model="gpt-4o">OpenAI</button>
+                <button class="pill-btn" type="button" data-base="https://openrouter.ai/api/v1" data-model="openai/gpt-4o">OpenRouter</button>
+                <button class="pill-btn" type="button" data-base="https://api.deepseek.com/v1" data-model="deepseek-chat">DeepSeek</button>
+                <button class="pill-btn" type="button" data-base="http://127.0.0.1:11434/v1" data-model="qwen2.5:14b">本地 Ollama</button>
+              </div>
+            </div>
+
+            <div class="field full">
+              <label for="ai_api_key">
+                <span>AI API Key <code>AI_API_KEY</code></span>
+              </label>
+              <div class="input-row">
+                <input class="input mono" id="ai_api_key" name="ai_api_key" type="password" placeholder="sk-..." autocomplete="off" />
+                <button class="btn" type="button" data-toggle-vis="ai_api_key">显示</button>
+              </div>
+              <div class="secret-meta">
+                <span id="ai_api_key_status">未配置</span>
+                <label class="check-label"><input type="checkbox" id="clear_ai_api_key" /> 清空已保存密钥</label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="ai_model">
+                <span>模型名称 <code>AI_MODEL</code></span>
+              </label>
+              <input class="input mono" id="ai_model" name="ai_model" placeholder="gpt-4o / gpt-6.2-sol" required />
+            </div>
+
+            <div class="field">
+              <label for="ai_reasoning_effort">
+                <span>推理强度 <code>AI_REASONING_EFFORT</code></span>
+              </label>
+              <select class="select" id="ai_reasoning_effort" name="ai_reasoning_effort">
+                <option value="">默认（不传该参数）</option>
+                <option value="none">none</option>
+                <option value="minimal">minimal</option>
+                <option value="low">low</option>
+                <option value="medium">medium</option>
+                <option value="high">high</option>
+                <option value="xhigh">xhigh</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="test-box" id="testResult" hidden></div>
+        </div>
+      </section>
+
+      <!-- 2. 管理访问保护 -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">管理访问保护（推荐设置）</h2>
+            <p class="card-desc">在独立服务器部署时，设置管理令牌 <code>MIRROR_TOOL_TOKEN</code> 可防止公网访客访问本配置页或管理接口。</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label for="tool_token">
+              <span>管理访问令牌 <code>MIRROR_TOOL_TOKEN</code></span>
+            </label>
+            <div class="input-row">
+              <input class="input mono" id="tool_token" name="tool_token" type="password" placeholder="留空表示保持现有令牌不变" autocomplete="off" />
+              <button class="btn" type="button" data-toggle-vis="tool_token">显示</button>
+              <button class="btn" id="genTokenBtn" type="button">随机生成</button>
+              <button class="btn" id="copyTokenBtn" type="button">复制</button>
+            </div>
+            <div class="secret-meta">
+              <span id="tool_token_status">未设置</span>
+              <label class="check-label"><input type="checkbox" id="clear_tool_token" /> 清空管理令牌</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Cloudflare R2 可选配置 -->
+      <details class="card" id="r2Details">
+        <summary class="card-head">
+          <div>
+            <h2 class="card-title">Cloudflare R2 持久化缓存与边缘直链（可选）</h2>
+            <p class="card-desc">不配置时默认使用本机临时工作区（保留 7 天）；配置后可将已核验安装包同步至 R2 复用。</p>
+          </div>
+          <span class="toggle-hint">点击展开 / 收起</span>
+        </summary>
+        <div class="card-body">
+          <div class="grid">
+            <div class="field">
+              <label for="r2_account_id"><span>Account ID <code>R2_ACCOUNT_ID</code></span></label>
+              <input class="input mono" id="r2_account_id" name="r2_account_id" placeholder="32 位十六进制账号 ID" />
+            </div>
+            <div class="field">
+              <label for="r2_bucket"><span>桶名称 <code>R2_BUCKET</code></span></label>
+              <input class="input mono" id="r2_bucket" name="r2_bucket" placeholder="例如 mirror-cache" />
+            </div>
+            <div class="field full">
+              <label for="r2_api_token"><span>R2 API Token <code>R2_API_TOKEN</code></span></label>
+              <div class="input-row">
+                <input class="input mono" id="r2_api_token" name="r2_api_token" type="password" placeholder="留空表示保持原值" autocomplete="off" />
+                <button class="btn" type="button" data-toggle-vis="r2_api_token">显示</button>
+              </div>
+              <div class="secret-meta">
+                <span id="r2_api_token_status">未配置</span>
+                <label class="check-label"><input type="checkbox" id="clear_r2_api_token" /> 清空</label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="r2_access_key_id"><span>S3 Access Key ID（可选）</span></label>
+              <input class="input mono" id="r2_access_key_id" name="r2_access_key_id" placeholder="用于 R2 预签名 302 直链" />
+            </div>
+            <div class="field">
+              <label for="r2_presign_ttl_seconds"><span>直链签名有效期（秒）</span></label>
+              <input class="input mono" id="r2_presign_ttl_seconds" name="r2_presign_ttl_seconds" type="number" min="60" max="3600" placeholder="600" />
+            </div>
+            <div class="field full">
+              <label for="r2_secret_access_key"><span>S3 Secret Access Key（可选）</span></label>
+              <div class="input-row">
+                <input class="input mono" id="r2_secret_access_key" name="r2_secret_access_key" type="password" placeholder="留空表示保持原值" autocomplete="off" />
+                <button class="btn" type="button" data-toggle-vis="r2_secret_access_key">显示</button>
+              </div>
+              <div class="secret-meta">
+                <span id="r2_secret_access_key_status">未配置</span>
+                <label class="check-label"><input type="checkbox" id="clear_r2_secret_access_key" /> 清空</label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="r2_public_base_url"><span>自定义边缘域名 <code>R2_PUBLIC_BASE_URL</code></span></label>
+              <input class="input mono" id="r2_public_base_url" name="r2_public_base_url" placeholder="https://dl.example.com" />
+            </div>
+            <div class="field">
+              <label for="r2_edge_signing_secret"><span>边缘 Worker 签名密钥</span></label>
+              <div class="input-row">
+                <input class="input mono" id="r2_edge_signing_secret" name="r2_edge_signing_secret" type="password" placeholder="留空表示保持原值" autocomplete="off" />
+                <button class="btn" type="button" data-toggle-vis="r2_edge_signing_secret">显示</button>
+              </div>
+              <div class="secret-meta">
+                <span id="r2_edge_signing_secret_status">未配置</span>
+                <label class="check-label"><input type="checkbox" id="clear_r2_edge_signing_secret" /> 清空</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- 操作栏 -->
+      <div class="actions-bar">
+        <div class="actions-group">
+          <button class="btn primary" id="saveBtn" type="submit">保存并立即生效</button>
+          <button class="btn" id="reloadBtn" type="button">重新读取</button>
+        </div>
+        <div class="actions-group">
+          <button class="btn" id="exportEnvBtn" type="button">生成 .env 文本</button>
+        </div>
+      </div>
+    </form>
+
+    <!-- 导出 .env 区域 -->
+    <section class="card" id="envCard" style="margin-top: 18px;" hidden>
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">导出环境变量（<code>.env</code>）</h2>
+          <p class="card-desc">可直接复制到新服务器的 <code>/etc/mirror-agent.env</code>。未在本页重新输入的已有密钥会以占位符显示。</p>
+        </div>
+        <div class="top-actions">
+          <button class="btn" id="copyEnvBtn" type="button">复制内容</button>
+          <button class="btn" id="closeEnvBtn" type="button">收起</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <textarea class="env-preview" id="envPreview" readonly></textarea>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const TOKEN_KEY = "mirror_admin_token";
+  const $ = (id) => document.getElementById(id);
+
+  let currentConfig = null;
+  let currentMode = "";
+  let toastTimer = null;
+
+  function showToast(text) {
+    const el = $("toast");
+    el.textContent = text;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function getStoredToken() {
+    try { return sessionStorage.getItem(TOKEN_KEY) || ""; } catch { return ""; }
+  }
+
+  function setStoredToken(token) {
+    try {
+      if (token) sessionStorage.setItem(TOKEN_KEY, token);
+      else sessionStorage.removeItem(TOKEN_KEY);
+    } catch {}
+  }
+
+  function authHeaders(extra = {}) {
+    const headers = { ...extra };
+    const token = getStoredToken();
+    if (token) headers["X-Mirror-Tool-Token"] = token;
+    return headers;
+  }
+
+  function setBanner(type, text) {
+    const el = $("modeBanner");
+    el.className = `banner ${type || ""}`.trim();
+    el.textContent = text;
+    el.hidden = !text;
+  }
+
+  function updateSecretStatus(field, configured, masked) {
+    const el = $(`${field}_status`);
+    if (!el) return;
+    el.textContent = configured ? `已配置（${masked || "****"}），留空则保持不变` : "未配置";
+    const clearBox = $(`clear_${field}`);
+    if (clearBox) clearBox.checked = false;
+    const input = $(field);
+    if (input) input.value = "";
+  }
+
+  function renderConfig(mode, cfg) {
+    currentMode = mode;
+    currentConfig = cfg;
+    $("authCard").hidden = true;
+    $("configPanel").hidden = false;
+    $("logoutBtn").hidden = mode !== "token";
+
+    const st = cfg.status || {};
+    $("statAi").textContent = st.ai_configured ? "已配置" : "待配置";
+    $("statAi").className = `stat-val ${st.ai_configured ? "ok" : "warn"}`;
+
+    const modeMap = { trusted: "受信任访问", token: "管理令牌", setup: "首次初始化" };
+    $("statMode").textContent = modeMap[mode] || mode;
+    $("statMode").className = `stat-val ${mode === "setup" ? "warn" : "ok"}`;
+
+    $("statR2").textContent = st.r2_enabled
+      ? (st.r2_edge_enabled ? "缓存 + 直链已启用" : "缓存已启用")
+      : "未启用（仅本机）";
+    $("statR2").className = `stat-val ${st.r2_enabled ? "ok" : ""}`;
+
+    $("statUpdated").textContent = st.updated_at
+      ? new Date(st.updated_at).toLocaleString("zh-CN", { hour12: false })
+      : "使用环境变量默认";
+
+    if (mode === "setup") {
+      setBanner("warn", "当前处于新服务器首次引导模式：请填写 AI API 配置并建议同时设置管理令牌，保存后将自动关闭免密入口。");
+    } else if (!st.ai_configured) {
+      setBanner("warn", "AI_API_KEY 尚未配置，对话功能暂不可用，请填写下方配置并保存。");
+    } else {
+      setBanner("ok", "当前配置已就绪。修改并保存后立即热生效，无需重启后端服务。");
+    }
+
+    $("mirror_origin").value = cfg.mirror_origin || "";
+    $("ai_base_url").value = cfg.ai_base_url || "";
+    $("ai_model").value = cfg.ai_model || "";
+    $("ai_reasoning_effort").value = cfg.ai_reasoning_effort || "";
+
+    updateSecretStatus("ai_api_key", cfg.ai_api_key_configured, cfg.ai_api_key_masked);
+    updateSecretStatus("tool_token", cfg.tool_token_configured, cfg.tool_token_masked);
+
+    $("r2_account_id").value = cfg.r2_account_id || "";
+    $("r2_bucket").value = cfg.r2_bucket || "";
+    $("r2_access_key_id").value = cfg.r2_access_key_id || "";
+    $("r2_public_base_url").value = cfg.r2_public_base_url || "";
+    $("r2_presign_ttl_seconds").value = cfg.r2_presign_ttl_seconds || 600;
+    updateSecretStatus("r2_api_token", cfg.r2_api_token_configured, cfg.r2_api_token_masked);
+    updateSecretStatus("r2_secret_access_key", cfg.r2_secret_access_key_configured, cfg.r2_secret_access_key_masked);
+    updateSecretStatus("r2_edge_signing_secret", cfg.r2_edge_signing_secret_configured, cfg.r2_edge_signing_secret_masked);
+  }
+
+  async function loadConfig() {
+    try {
+      const res = await fetch("/api/config", { headers: authHeaders(), cache: "no-store" });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 403) {
+        $("configPanel").hidden = true;
+        $("authCard").hidden = false;
+        $("logoutBtn").hidden = true;
+        setBanner("", "");
+        if (getStoredToken()) {
+          $("authError").textContent = data.error || "令牌无效或已变更，请重新输入。";
+          $("authError").hidden = false;
+          setStoredToken("");
+        } else {
+          $("authError").hidden = true;
+        }
+        return;
+      }
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      renderConfig(data.mode, data.config);
+    } catch (err) {
+      setBanner("danger", `加载配置失败：${err.message}`);
+    }
+  }
+
+  function collectPayload() {
+    const payload = {
+      mirror_origin: $("mirror_origin").value.trim(),
+      ai_base_url: $("ai_base_url").value.trim(),
+      ai_model: $("ai_model").value.trim(),
+      ai_reasoning_effort: $("ai_reasoning_effort").value,
+      r2_account_id: $("r2_account_id").value.trim(),
+      r2_bucket: $("r2_bucket").value.trim(),
+      r2_access_key_id: $("r2_access_key_id").value.trim(),
+      r2_public_base_url: $("r2_public_base_url").value.trim(),
+      r2_presign_ttl_seconds: $("r2_presign_ttl_seconds").value.trim(),
+    };
+    for (const secret of ["ai_api_key", "tool_token", "r2_api_token", "r2_secret_access_key", "r2_edge_signing_secret"]) {
+      const val = $(secret).value.trim();
+      const clear = $(`clear_${secret}`)?.checked;
+      if (clear) payload[`clear_${secret}`] = true;
+      else if (val) payload[secret] = val;
+    }
+    return payload;
+  }
+
+  $("authForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const token = $("loginTokenInput").value.trim();
+    if (!token) return;
+    setStoredToken(token);
+    $("loginTokenInput").value = "";
+    await loadConfig();
+  });
+
+  $("logoutBtn").addEventListener("click", () => {
+    setStoredToken("");
+    showToast("已退出当前管理令牌");
+    loadConfig();
+  });
+
+  $("fillOriginBtn").addEventListener("click", () => {
+    $("mirror_origin").value = location.origin;
+    showToast(`已填入 ${location.origin}`);
+  });
+
+  document.querySelectorAll("[data-base]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      $("ai_base_url").value = btn.dataset.base;
+      if (btn.dataset.model) $("ai_model").value = btn.dataset.model;
+      showToast(`已切换为 ${btn.textContent} 预设`);
+    });
+  });
+
+  document.querySelectorAll("[data-toggle-vis]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const input = $(btn.dataset.toggleVis);
+      if (!input) return;
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.textContent = show ? "隐藏" : "显示";
+    });
+  });
+
+  $("genTokenBtn").addEventListener("click", () => {
+    const bytes = new Uint8Array(24);
+    crypto.getRandomValues(bytes);
+    const token = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    $("tool_token").value = token;
+    $("tool_token").type = "text";
+    $("clear_tool_token").checked = false;
+    showToast("已生成随机管理令牌，请记得保存并妥善保管");
+  });
+
+  $("copyTokenBtn").addEventListener("click", async () => {
+    const val = $("tool_token").value.trim();
+    if (!val) return showToast("令牌输入框为空");
+    try {
+      await navigator.clipboard.writeText(val);
+      showToast("已复制管理令牌");
+    } catch {
+      showToast("复制失败，请手动复制");
+    }
+  });
+
+  $("configForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = $("saveBtn");
+    btn.disabled = true;
+    btn.textContent = "正在保存…";
+    try {
+      const payload = collectPayload();
+      const newToken = payload.tool_token || "";
+      const clearedToken = Boolean(payload.clear_tool_token);
+      const res = await fetch("/api/config", {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      if (newToken) setStoredToken(newToken);
+      else if (clearedToken) setStoredToken("");
+      showToast("配置已保存并立即生效");
+      await loadConfig();
+    } catch (err) {
+      setBanner("danger", `保存失败：${err.message}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "保存并立即生效";
+    }
+  });
+
+  $("reloadBtn").addEventListener("click", () => {
+    loadConfig();
+    showToast("已重新读取配置");
+  });
+
+  $("testBtn").addEventListener("click", async () => {
+    const btn = $("testBtn");
+    const box = $("testResult");
+    btn.disabled = true;
+    btn.textContent = "测试中…";
+    box.hidden = false;
+    box.className = "test-box";
+    box.textContent = "正在请求上游 AI 接口测试连通性…";
+    try {
+      const res = await fetch("/api/config/test", {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          ai_base_url: $("ai_base_url").value.trim(),
+          ai_api_key: $("ai_api_key").value.trim(),
+          ai_model: $("ai_model").value.trim(),
+          test_chat: true,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      box.className = `test-box ${data.ok ? "ok" : "danger"}`;
+      box.innerHTML = "";
+      const summary = document.createElement("div");
+      summary.style.fontWeight = "600";
+      summary.textContent = data.ok
+        ? `连通成功（耗时 ${data.latency_ms} ms）`
+        : `测试未完全通过（耗时 ${data.latency_ms} ms）`;
+      box.appendChild(summary);
+
+      const details = document.createElement("div");
+      details.style.marginTop = "4px";
+      details.style.wordBreak = "break-all";
+      const modelsMsg = data.models_ok
+        ? `成功（${data.models.length} 个模型）`
+        : (data.models_error || `HTTP ${data.models_status || "异常"}`);
+      const chatMsg = data.chat_ok
+        ? "成功"
+        : (data.chat_error || `HTTP ${data.chat_status || "失败"}`);
+      details.textContent = [
+        `GET ${data.models_url || "/models"}: ${modelsMsg}`,
+        `POST ${data.chat_url || "/chat/completions"} (${data.model || "未填模型"}): ${chatMsg}`,
+      ].join("\n");
+      details.style.whiteSpace = "pre-wrap";
+      box.appendChild(details);
+
+      if (Array.isArray(data.models) && data.models.length) {
+        const hint = document.createElement("div");
+        hint.style.marginTop = "8px";
+        hint.style.fontSize = "12px";
+        hint.style.color = "var(--muted)";
+        hint.textContent = "点击下方模型名可快速填入 AI_MODEL：";
+        box.appendChild(hint);
+        const chips = document.createElement("div");
+        chips.className = "model-chips";
+        for (const modelId of data.models) {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "pill-btn";
+          chip.textContent = modelId;
+          chip.onclick = () => {
+            $("ai_model").value = modelId;
+            showToast(`已选择模型 ${modelId}`);
+          };
+          chips.appendChild(chip);
+        }
+        box.appendChild(chips);
+      }
+    } catch (err) {
+      box.className = "test-box danger";
+      box.textContent = `测试失败：${err.message}`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "测试连通性";
+    }
+  });
+
+  $("exportEnvBtn").addEventListener("click", () => {
+    const p = collectPayload();
+    const lines = [
+      `MIRROR_AGENT_HOST=127.0.0.1`,
+      `MIRROR_AGENT_PORT=18120`,
+      `MIRROR_ROOT=/srv/mirror-workspaces`,
+      `MIRROR_LOG_ROOT=/var/lib/mirror-agent/logs`,
+      `MIRROR_ORIGIN=${p.mirror_origin || location.origin}`,
+      `MIRROR_TOOL_TOKEN=${p.tool_token || (currentConfig?.tool_token_configured ? "<保持现有令牌>" : "")}`,
+      `AI_BASE_URL=${p.ai_base_url || "https://api.openai.com/v1"}`,
+      `AI_API_KEY=${p.ai_api_key || (currentConfig?.ai_api_key_configured ? "<保持现有密钥>" : "")}`,
+      `AI_MODEL=${p.ai_model || "gpt-4o"}`,
+      `AI_REASONING_EFFORT=${p.ai_reasoning_effort || ""}`,
+      `R2_ACCOUNT_ID=${p.r2_account_id || ""}`,
+      `R2_BUCKET=${p.r2_bucket || ""}`,
+      `R2_API_TOKEN=${p.r2_api_token || (currentConfig?.r2_api_token_configured ? "<保持现有密钥>" : "")}`,
+      `R2_ACCESS_KEY_ID=${p.r2_access_key_id || ""}`,
+      `R2_SECRET_ACCESS_KEY=${p.r2_secret_access_key || (currentConfig?.r2_secret_access_key_configured ? "<保持现有密钥>" : "")}`,
+      `R2_PUBLIC_BASE_URL=${p.r2_public_base_url || ""}`,
+      `R2_EDGE_SIGNING_SECRET=${p.r2_edge_signing_secret || (currentConfig?.r2_edge_signing_secret_configured ? "<保持现有密钥>" : "")}`,
+      `R2_PRESIGN_TTL_SECONDS=${p.r2_presign_ttl_seconds || 600}`,
+    ];
+    $("envPreview").value = `${lines.join("\n")}\n`;
+    $("envCard").hidden = false;
+    $("envCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+
+  $("copyEnvBtn").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText($("envPreview").value);
+      showToast("已复制 .env 配置文本");
+    } catch {
+      showToast("复制失败，请手动选择复制");
+    }
+  });
+
+  $("closeEnvBtn").addEventListener("click", () => {
+    $("envCard").hidden = true;
+  });
+
+  loadConfig();
+})();
+</script>
+</body>
+</html>
