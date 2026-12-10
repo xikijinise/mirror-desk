@@ -24,6 +24,8 @@ docker run -d --name mirror-desk --restart unless-stopped \
   ghcr.io/xikijinise/mirror-desk:latest
 ```
 
+如需锁定具体版本，可将 `:latest` 替换为发布版本号（如 `:1.0.1` 或 `:1.0`）。
+
 或使用 Compose 启动（同样直接拉取预构建镜像，不触发本地编译）：
 
 ```sh
